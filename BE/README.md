@@ -52,10 +52,16 @@ Các cấu hình chính (Cổng server, Thông tin cấu hình Database, Tài kh
 ```
 backend/
  ├── src/main/java/com/ttcs/backend
- │    ├── controller/      # Nơi chứa các API Endpoints (Ví dụ: UserController, OrderController)
- │    ├── model/           # Nơi chứa các entities maps với bảng trong cơ sở dữ liệu
- │    ├── repository/      # Chứa các interface thao tác với DB qua Spring Data JPA
- │    └── service/         # Nơi chứa logic nghiệp vụ (Business logic)
+ │    ├── auth/          # Các DTO cho xác thực
+ │    ├── config/        # Cấu hình ứng dụng/CORS
+ │    ├── controller/    # Các đầu nối API (User, Product, Order, v.v.)
+ │    ├── entity/        # Các thực thể JPA (Bảng cơ sở dữ liệu)
+ │    ├── exception/     # Logic xử lý lỗi toàn cục
+ │    ├── repository/    # Lớp truy xuất dữ liệu
+ │    ├── security/      # Cấu hình bảo mật, xử lý JWT
+ │    ├── service/       # Lớp xử lý nghiệp vụ
+ │    └── specification/ # JPA Specification cho tìm kiếm nâng cao
  └── src/main/resources/
-      └── application.properties # File cấu hình server và database
+      └── application.properties # File cấu hình chính
+      
 ```
