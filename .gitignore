@@ -1,0 +1,5 @@
+# Chỉ theo dõi BE và FE, bỏ qua mọi thứ khác ở thư mục này (báo cáo, sơ đồ, IDE...)
+/*
+!/.gitignore
+!/BE/
+!/FE/
