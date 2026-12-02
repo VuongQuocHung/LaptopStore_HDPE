@@ -18,8 +18,16 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
+import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -28,10 +36,12 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AiChatService {
 
     private static final int DEFAULT_LIMIT = 5;
     private static final int MAX_LIMIT = 10;
+    private static final DateTimeFormatter DEBUG_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final ProductRepository productRepository;
     private final WebClient.Builder webClientBuilder;
@@ -41,6 +51,9 @@ public class AiChatService {
 
     @Value("${app.ai.gemini.model:gemini-1.5-flash}")
     private String geminiModel;
+
+    @Value("${app.ai.debug-file:logs/ai-chat-debug.log}")
+    private String aiDebugFile;
 
     @Transactional(readOnly = true)
     public AiChatResponse chat(AiChatRequest request) {
@@ -55,9 +68,9 @@ public class AiChatService {
         List<Product> products = productRepository.findAll(
                 PageRequest.of(0, limit, Sort.by(Sort.Direction.DESC, "id"))
         ).getContent();
-
         List<AiProductSuggestion> suggestions = toSuggestions(products);
         String prompt = buildPrompt(request.getMessage().trim(), suggestions);
+        writeAiDebugFile(request.getMessage().trim(), products, suggestions, prompt);
 
         GeminiResponse response = webClientBuilder.build()
                 .post()
@@ -103,6 +116,96 @@ public class AiChatService {
                     .build());
         }
         return results;
+    }
+
+    private void writeAiDebugFile(
+            String message,
+            List<Product> products,
+            List<AiProductSuggestion> suggestions,
+            String prompt
+    ) {
+        Path debugPath = Path.of(aiDebugFile);
+        try {
+            Path parent = debugPath.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+
+            Files.writeString(
+                    debugPath,
+                    buildAiDebugContent(message, products, suggestions, prompt),
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            );
+            log.info("AI chat debug written to {}", debugPath.toAbsolutePath());
+        } catch (IOException ex) {
+            log.warn("Cannot write AI chat debug file: {}", debugPath.toAbsolutePath(), ex);
+        }
+    }
+
+    private String buildAiDebugContent(
+            String message,
+            List<Product> products,
+            List<AiProductSuggestion> suggestions,
+            String prompt
+    ) {
+        String lineSeparator = System.lineSeparator();
+        StringBuilder builder = new StringBuilder();
+
+        builder.append(lineSeparator)
+                .append("============================================================").append(lineSeparator)
+                .append("AI CHAT DEBUG - ").append(LocalDateTime.now().format(DEBUG_TIME_FORMATTER)).append(lineSeparator)
+                .append("============================================================").append(lineSeparator)
+                .append("USER MESSAGE:").append(lineSeparator)
+                .append(message).append(lineSeparator).append(lineSeparator)
+                .append("PRODUCTS (").append(products.size()).append("):").append(lineSeparator);
+
+        for (Product product : products) {
+            appendProductDebugLine(builder, product, lineSeparator);
+        }
+
+        builder.append(lineSeparator)
+                .append("SUGGESTIONS (").append(suggestions.size()).append("):").append(lineSeparator);
+
+        for (AiProductSuggestion item : suggestions) {
+            builder.append("- id: ").append(item.getId())
+                    .append(", name: ").append(item.getName())
+                    .append(", brand: ").append(StringUtils.hasText(item.getBrandName()) ? item.getBrandName() : "---")
+                    .append(", category: ").append(StringUtils.hasText(item.getCategoryName()) ? item.getCategoryName() : "---")
+                    .append(lineSeparator);
+        }
+
+        builder.append(lineSeparator)
+                .append("PROMPT:").append(lineSeparator)
+                .append(prompt).append(lineSeparator)
+                .append("============================================================").append(lineSeparator);
+
+        return builder.toString();
+    }
+
+    private void appendProductDebugLine(StringBuilder builder, Product product, String lineSeparator) {
+        String brandName = product.getBrand() != null ? product.getBrand().getName() : "---";
+        String categoryName = product.getCategory() != null ? product.getCategory().getName() : "---";
+
+        builder.append("- id: ").append(product.getId())
+                .append(", name: ").append(product.getName())
+                .append(", brand: ").append(brandName)
+                .append(", category: ").append(categoryName)
+                .append(", enabled: ").append(product.isEnabled())
+                .append(lineSeparator);
+
+        if (product.getVariants() == null || product.getVariants().isEmpty()) {
+            return;
+        }
+
+        product.getVariants().forEach(variant ->
+                builder.append("  + variantId: ").append(variant.getId())
+                        .append(", sku: ").append(variant.getSku())
+                        .append(", price: ").append(variant.getPrice())
+                        .append(", color: ").append(StringUtils.hasText(variant.getColor()) ? variant.getColor() : "---")
+                        .append(lineSeparator)
+        );
     }
 
     private String buildPrompt(String message, List<AiProductSuggestion> suggestions) {
