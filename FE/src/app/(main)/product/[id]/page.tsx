@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ComponentPropsWithoutRef } from "react";
 import { useParams, useRouter } from "next/navigation";
+import DOMPurify from "dompurify";
 import { branchApi, productApi, reviewApi } from "@/lib/api-endpoints";
 import type { Branch, Product, Review } from "@/types/api";
 import { 
@@ -241,8 +242,12 @@ export default function ProductDetailPage() {
     }
     processed = processed.replace(/\\n/g, "\n");
     processed = processed.replace(/\\"/g, '"');
-    
-    return processed;
+
+    // Chống XSS: mô tả có thể do admin nhập hoặc import từ nguồn ngoài,
+    // nên chỉ giữ lại thẻ/thuộc tính HTML an toàn trước khi render.
+    // Trên server (không có DOM) thì không render gì để tránh lọt HTML chưa lọc.
+    if (typeof window === "undefined") return "";
+    return DOMPurify.sanitize(processed, { USE_PROFILES: { html: true } });
   };
   const branchStocks = Object.values(
     (currentVariant?.inventories || [])

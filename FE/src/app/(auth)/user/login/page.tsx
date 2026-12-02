@@ -38,7 +38,19 @@ function UserLoginContent() {
     const callbackUrl = searchParams.get("callbackUrl");
     const role = res.role ?? res.user?.role;
     const fallbackUrl = role === "ADMIN" ? "/admin" : role === "MANAGER" ? "/manager" : "/";
-    let targetUrl = callbackUrl ? decodeURIComponent(callbackUrl) : fallbackUrl;
+    // Chống open redirect: chỉ chấp nhận đường dẫn nội bộ (bắt đầu bằng "/",
+    // không phải "//" hay "/\" vì trình duyệt coi đó là URL tuyệt đối).
+    const isSafePath = (url: string) =>
+      url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\") && !/[\r\n\t]/.test(url);
+    let decodedCallback: string | null = null;
+    if (callbackUrl) {
+      try {
+        decodedCallback = decodeURIComponent(callbackUrl);
+      } catch {
+        decodedCallback = null;
+      }
+    }
+    let targetUrl = decodedCallback && isSafePath(decodedCallback) ? decodedCallback : fallbackUrl;
 
     if (role === "MANAGER" && targetUrl.startsWith("/admin")) {
       targetUrl = "/manager";
