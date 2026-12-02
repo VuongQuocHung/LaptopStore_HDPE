@@ -65,3 +65,8 @@ ENV/
 .DS_Store
 Thumbs.db
 .env.*
+# Cho phép commit file mẫu (chỉ chứa placeholder)
+!.env.example
+
+# Log chat AI sinh ra khi chạy
+ai-chat-log.txt
