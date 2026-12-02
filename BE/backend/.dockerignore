@@ -1,0 +1,15 @@
+target
+uploads
+.git
+.idea
+.vscode
+Dockerfile
+.dockerignore
+*.log
+*.err
+*.txt
+*.md
+
+# Không đưa file env (secrets) vào image
+.env
+.env.*
