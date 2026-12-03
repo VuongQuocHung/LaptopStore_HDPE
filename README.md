@@ -127,6 +127,7 @@ Các lệnh khác của FE: `npm run build`, `npm start`, `npm run lint`.
 | JWT | `JWT_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION` | Sinh khóa ngẫu nhiên, ví dụ `openssl rand -base64 48` |
 | Frontend | `FRONTEND_URL` | Dùng cho CORS, link trong email và trang kết quả thanh toán (mặc định `http://localhost:3000`). Nhiều origin thì ngăn cách bằng dấu phẩy, link lấy origin đầu tiên |
 | Mail | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Gửi email xác thực / đặt lại mật khẩu |
+| Xác thực email | `REQUIRE_EMAIL_VERIFICATION` | Mặc định `true`. Đặt `false` khi hosting chặn SMTP: tài khoản mới dùng được ngay |
 | Google OAuth | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Đăng nhập Google |
 | Admin | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULLNAME` | Tài khoản admin tạo lần đầu |
 | Dữ liệu test | `APP_SEED_ENABLED` | Mặc định `false`. Đặt `true` ở máy dev để seed chi nhánh, tài khoản test, voucher, đơn hàng |

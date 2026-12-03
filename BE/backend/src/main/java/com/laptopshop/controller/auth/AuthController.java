@@ -11,6 +11,7 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -34,6 +35,10 @@ public class AuthController {
     private final UserService userService;
     private final GoogleAuthService googleAuthService;
     private final com.laptopshop.service.EmailService emailService;
+
+    // Tắt khi hosting chặn SMTP (REQUIRE_EMAIL_VERIFICATION=false), tài khoản mới dùng được ngay
+    @Value("${app.auth.require-email-verification:true}")
+    private boolean requireEmailVerification;
 
     @PostMapping("/google")
     public ResponseEntity<AuthResponse> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
@@ -130,7 +135,7 @@ public class AuthController {
             return ResponseEntity.badRequest().body("Mật khẩu xác nhận không khớp!");
         }
 
-        String verificationToken = java.util.UUID.randomUUID().toString();
+        String verificationToken = requireEmailVerification ? java.util.UUID.randomUUID().toString() : null;
 
         User user = User.builder()
                 .username(request.getUsername())
@@ -140,11 +145,15 @@ public class AuthController {
                 .phoneNumber(request.getPhoneNumber())
                 .address(request.getAddress())
                 .role(Role.CUSTOMER)
-                .enabled(false) // User must verify email
+                .enabled(!requireEmailVerification) // chờ xác thực email nếu được bật
                 .verificationToken(verificationToken)
                 .build();
 
         userRepository.save(user);
+
+        if (!requireEmailVerification) {
+            return ResponseEntity.ok("Đăng ký tài khoản thành công! Bạn có thể đăng nhập ngay.");
+        }
 
         // Gửi email xác thực
         try {

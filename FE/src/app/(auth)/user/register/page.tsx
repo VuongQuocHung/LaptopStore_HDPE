@@ -11,7 +11,8 @@ export default function UserRegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [isRegistered, setIsRegistered] = useState(false);
+  // Thông báo từ backend: nội dung khác nhau tuỳ có yêu cầu xác thực email hay không
+  const [registeredMessage, setRegisteredMessage] = useState<string | null>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -51,7 +52,7 @@ export default function UserRegisterPage() {
       confirmPassword,
     })
       .then((res) => {
-        setIsRegistered(true);
+        setRegisteredMessage(res || "Đăng ký tài khoản thành công!");
       })
       .catch((e: ApiError) => {
         setError(e?.message || "Đăng ký thất bại");
@@ -84,7 +85,7 @@ export default function UserRegisterPage() {
 
           {/* Form đăng ký */}
           <div className="flex-1 flex flex-col justify-center py-[50px] px-[40px] bg-white">
-            {isRegistered ? (
+            {registeredMessage ? (
               <div className="text-center space-y-6">
                 <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto">
                   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -93,14 +94,14 @@ export default function UserRegisterPage() {
                   </svg>
                 </div>
                 <h2 className="font-[700] text-[22px] text-black">
-                  Xác thực Email
+                  Đăng ký thành công
                 </h2>
                 <p className="text-[14px] text-[#555] leading-relaxed">
-                  Chúng tôi đã gửi một email xác thực đến hòm thư của bạn. Vui lòng kiểm tra và nhấp vào liên kết để kích hoạt tài khoản.
+                  {registeredMessage}
                 </p>
                 <div className="pt-4">
                   <Link href="/user/login" className="text-[#0088FF] font-[600] hover:underline">
-                    Đã xác thực? Quay lại đăng nhập
+                    Đến trang đăng nhập
                   </Link>
                 </div>
               </div>
