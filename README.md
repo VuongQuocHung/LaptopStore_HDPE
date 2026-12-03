@@ -125,10 +125,11 @@ Các lệnh khác của FE: `npm run build`, `npm start`, `npm run lint`.
 | Server | `SERVER_PORT` | Mặc định `8080` |
 | Database | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | **Bắt buộc** |
 | JWT | `JWT_SECRET`, `JWT_EXPIRATION`, `JWT_REFRESH_EXPIRATION` | Sinh khóa ngẫu nhiên, ví dụ `openssl rand -base64 48` |
-| Frontend | `FRONTEND_URL` | Dùng cho CORS và link trong email (mặc định `http://localhost:3000`) |
+| Frontend | `FRONTEND_URL` | Dùng cho CORS, link trong email và trang kết quả thanh toán (mặc định `http://localhost:3000`). Nhiều origin thì ngăn cách bằng dấu phẩy, link lấy origin đầu tiên |
 | Mail | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Gửi email xác thực / đặt lại mật khẩu |
 | Google OAuth | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Đăng nhập Google |
 | Admin | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULLNAME` | Tài khoản admin tạo lần đầu |
+| Dữ liệu test | `APP_SEED_ENABLED` | Mặc định `false`. Đặt `true` ở máy dev để seed chi nhánh, tài khoản test, voucher, đơn hàng |
 | Thanh toán | `VNPAY_*`, `MOMO_*`, `ZALOPAY_*`, `STRIPE_*`, `PAYMENT_BACKEND_URL` | Để trống thì dùng cấu hình sandbox mặc định trong `application.properties` |
 | AI | `GEMINI_KEY`, `GEMINI_MODEL` | Chatbot tư vấn |
 | Đường dẫn | `APP_IMPORT_PATH`, `APP_UPLOAD_DIR` | File JSON để import và thư mục lưu ảnh upload |
@@ -218,6 +219,7 @@ Test API cần đăng nhập:
 ## 🧪 Dữ liệu mẫu
 
 - `BE/laptop_data/final_gallery_data.json` là dữ liệu sản phẩm mẫu, khớp với logic ETL của backend. Khi `app.import.enabled=true`, backend tự import file này lúc khởi động. Đường dẫn mặc định `../laptop_data/final_gallery_data.json` tính từ thư mục `backend/`.
+- Đặt `APP_SEED_ENABLED=true` để seed thêm dữ liệu test (khi DB có không quá 1 chi nhánh): 10 chi nhánh, voucher, đơn hàng, đánh giá và các tài khoản `manager1`–`manager5`, `user1`–`user15` với mật khẩu `password123`. **Không bật khi deploy.**
 - `generate_variants.py` và `scrape_laptop88_real.py` trong cùng thư mục là script sinh biến thể và thu thập dữ liệu.
 
 ---

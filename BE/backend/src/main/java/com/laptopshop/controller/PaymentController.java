@@ -1,10 +1,12 @@
 package com.laptopshop.controller;
 
+import com.laptopshop.config.FrontendUrl;
 import com.laptopshop.dto.PaymentResponse;
 import com.laptopshop.entity.PaymentMethod;
 import com.laptopshop.service.PaymentService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +18,9 @@ import java.util.Map;
 public class PaymentController {
 
     private final PaymentService paymentService;
+
+    @Value("${app.frontend.url:http://localhost:3000}")
+    private String frontendUrl;
 
     @GetMapping("/create-url/{orderId}")
     public ResponseEntity<PaymentResponse> createPaymentUrl(
@@ -41,7 +46,7 @@ public class PaymentController {
         }
 
         return ResponseEntity.status(302)
-                .header("Location", "http://localhost:3000/payment/result?status=" + params.get("vnp_ResponseCode") + orderId)
+                .header("Location", FrontendUrl.link(frontendUrl, "/payment/result?status=" + params.get("vnp_ResponseCode") + orderId))
                 .build();
     }
 
@@ -66,7 +71,7 @@ public class PaymentController {
             @RequestParam String sessionId) throws Exception {
         paymentService.processStripeSuccess(orderId, sessionId);
         return ResponseEntity.status(302)
-                .header("Location", "http://localhost:3000/payment/result?status=SUCCESS&orderId=" + orderId)
+                .header("Location", FrontendUrl.link(frontendUrl, "/payment/result?status=SUCCESS&orderId=" + orderId))
                 .build();
     }
 
@@ -74,7 +79,7 @@ public class PaymentController {
     public ResponseEntity<Void> stripeCancel(@RequestParam Long orderId) {
         paymentService.processPaymentCancel(orderId);
         return ResponseEntity.status(302)
-                .header("Location", "http://localhost:3000/payment/result?status=CANCELLED&orderId=" + orderId)
+                .header("Location", FrontendUrl.link(frontendUrl, "/payment/result?status=CANCELLED&orderId=" + orderId))
                 .build();
     }
 }

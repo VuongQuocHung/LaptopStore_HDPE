@@ -5,6 +5,7 @@ import com.laptopshop.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -16,6 +17,8 @@ import java.util.List;
 import java.util.Random;
 
 @Component
+// Tạo tài khoản mật khẩu yếu nên chỉ chạy khi bật rõ ràng (APP_SEED_ENABLED=true)
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
 @RequiredArgsConstructor
 @Slf4j
 @Order(3) // Run after AdminBootstrap (1) and DataBootstrap (2)

@@ -1,5 +1,6 @@
 package com.laptopshop.service;
 
+import com.laptopshop.config.FrontendUrl;
 import com.laptopshop.entity.Order;
 import com.laptopshop.entity.Payment;
 import com.laptopshop.entity.PaymentMethod;
@@ -70,6 +71,9 @@ public class PaymentService {
 
     @Value("${app.payment.backend-url:http://localhost:8080}")
     private String backendUrl;
+
+    @Value("${app.frontend.url:http://localhost:3000}")
+    private String frontendUrl;
 
     @Transactional
     public String createPaymentUrl(Long orderId, PaymentMethod method, HttpServletRequest request) throws Exception {
@@ -152,7 +156,7 @@ public class PaymentService {
         String requestId = String.valueOf(System.currentTimeMillis());
         String orderIdStr = order.getId() + "_" + requestId;
         String orderInfo = "Thanh toan don hang " + order.getId();
-        String redirectUrl = "http://localhost:3000/payment/result";
+        String redirectUrl = FrontendUrl.link(frontendUrl, "/payment/result");
         String ipnUrl = backendUrl + "/api/v1/payments/momo-callback";
         String requestType = "captureWallet";
         String extraData = "";
@@ -200,7 +204,7 @@ public class PaymentService {
         String app_user = "laptopshop_user";
         String item = "[]";
         String description = "Thanh toan don hang #" + order.getId();
-        String embed_data = "{\"redirecturl\":\"http://localhost:3000/payment/result\"}";
+        String embed_data = "{\"redirecturl\":\"" + FrontendUrl.link(frontendUrl, "/payment/result") + "\"}";
         String bank_code = "";
         String callback_url = backendUrl + "/api/v1/payments/zalopay-callback";
 

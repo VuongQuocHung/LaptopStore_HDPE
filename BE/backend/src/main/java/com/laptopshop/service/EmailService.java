@@ -1,6 +1,8 @@
 package com.laptopshop.service;
 
+import com.laptopshop.config.FrontendUrl;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -14,10 +16,13 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    @Value("${app.frontend.url:http://localhost:3000}")
+    private String frontendUrl;
+
     @Async
     public void sendResetPasswordEmail(String to, String fullName, String token) {
         String subject = "Đặt lại mật khẩu - Laptop Shop";
-        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
+        String resetUrl = FrontendUrl.link(frontendUrl, "/reset-password?token=" + token);
         
         String content = String.format(
             "<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #333;\">" +
@@ -61,7 +66,7 @@ public class EmailService {
     @Async
     public void sendVerificationEmail(String to, String fullName, String token) {
         String subject = "Xác thực tài khoản - Laptop Shop";
-        String verifyUrl = "http://localhost:3000/verify-email?token=" + token;
+        String verifyUrl = FrontendUrl.link(frontendUrl, "/verify-email?token=" + token);
         
         String content = String.format(
             "<div style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #333;\">" +
