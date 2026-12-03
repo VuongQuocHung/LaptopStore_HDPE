@@ -22,7 +22,6 @@ ENV APP_UPLOAD_DIR=/app/uploads
 RUN useradd --system --no-create-home appuser \
     && mkdir -p /app/uploads \
     && chown -R appuser:appuser /app
-VOLUME ["/app/uploads"]
 
 USER appuser
 EXPOSE 8080
