@@ -167,9 +167,13 @@ export async function apiFetch<T>(
       ? Object.values(fieldErrors).find((v) => typeof v === "string" && v.trim().length > 0)
       : null;
 
+    // Nhiều endpoint trả lỗi là chuỗi thường; bỏ qua trang HTML của proxy/máy chủ
+    const textError = typeof data === "string" && !data.trim().startsWith("<") ? data.trim() : null;
+
     const message =
       (typeof firstFieldError === "string" && firstFieldError) ||
       (typeof data === "object" && data !== null && "message" in data && typeof (data as Record<string, unknown>).message === "string" ? (data as Record<string, string>).message : null) ||
+      textError ||
       res.statusText ||
       "Request failed";
 
