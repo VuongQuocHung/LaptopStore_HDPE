@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, Suspense } from "react";
 import { FcGoogle } from "react-icons/fc";
-import { FaApple, FaFacebook } from "react-icons/fa";
 import { type ApiError } from "@/lib/api";
 import { authApi } from "@/lib/api-endpoints";
 import Link from "next/link";
@@ -251,12 +250,6 @@ function UserLoginContent() {
                   <FcGoogle size={30} />
                 </button>
               )}
-              <button type="button">
-                <FaApple size={30} />
-              </button>
-              <button type="button">
-                <FaFacebook size={30} color="#1877F2" />
-              </button>
             </div>
           </div>
         </div>
