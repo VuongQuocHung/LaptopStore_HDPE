@@ -8,6 +8,7 @@ import com.laptopshop.mapper.UserMapper;
 import com.laptopshop.repository.BranchRepository;
 import com.laptopshop.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,9 @@ public class UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+
+    @Value("${app.auth.require-email-verification:true}")
+    private boolean requireEmailVerification;
 
     public UserDTO getProfile(Long userId) {
         return userRepository.findById(userId)
@@ -199,6 +203,12 @@ public class UserService {
         return userRepository.findByEmail(email)
                 .map(user -> {
                     if (user.getProvider() == null) {
+                        // Không xác thực email thì người đăng ký chưa chứng minh được email là của họ.
+                        // Google vừa chứng minh chủ email, nên huỷ mật khẩu cũ để chống chiếm tài khoản từ trước.
+                        if (!requireEmailVerification && user.getRole() == Role.CUSTOMER) {
+                            user.setPassword(null);
+                            user.setRefreshToken(null);
+                        }
                         user.setProvider("GOOGLE");
                         userRepository.save(user);
                     }
